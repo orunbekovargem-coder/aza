@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Учёт клуба</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  body { background: #14171C; margin: 0; padding: 12px; }
+  #club-app, #club-app * { box-sizing: border-box; }
+  #club-app {
+    --bg: #14171C;
+    --surface: #1B1F26;
+    --surface-2: #232833;
+    --felt: #2F6E4F;
+    --felt-light: #3F8863;
+    --gold: #D9A94C;
+    --text: #F2F0EA;
+    --text-muted: #8B92A2;
+    --danger: #D9695F;
+    --border: #2C313B;
+    --radius: 10px;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 16px;
+    padding: 0;
+    max-width: 640px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  #club-app .cb-num { font-family: 'JetBrains Mono', monospace; }
+  #club-app .cb-head {
+    padding: 18px 18px 0;
+    background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+  }
+  #club-app .cb-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.2px;
+    margin: 0 0 2px;
+  }
+  #club-app .cb-title span { color: var(--felt-light); }
+  #club-app .cb-sub { font-size: 12px; color: var(--text-muted); margin: 0 0 14px; }
+  #club-app .cb-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+  #club-app .cb-tab {
+    flex: 1; text-align: center; padding: 10px 4px; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); background: none; border: none; cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: 'Inter', sans-serif;
+  }
+  #club-app .cb-tab.active { color: var(--text); border-bottom-color: var(--gold); }
+  #club-app .cb-body { padding: 16px 18px 100px; min-height: 240px; }
+  #club-app .cb-datebar {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 18px; flex-wrap: wrap;
+  }
+  #club-app .cb-navbtn {
+    width: 34px; height: 34px; border-radius: 8px; background: var(--surface-2);
+    border: 1px solid var(--border); color: var(--text); font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  #club-app .cb-navbtn:active { background: var(--felt-dark, #1F4A35); }
+  #club-app input[type="date"] {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 7px 8px; font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; flex: 1; min-width: 130px;
+  }
+  #club-app .cb-today {
+    background: var(--felt); border: none; color: #EAF6EF; font-size: 12px; font-weight: 600;
+    padding: 0 12px; height: 34px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
+  }
+  #club-app .cb-status { font-size: 11px; color: var(--text-muted); width: 100%; margin-top: -10px; }
+  #club-app .cb-section { margin-bottom: 22px; }
+  #club-app .cb-sec-head {
+    display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px;
+  }
+  #club-app .cb-sec-title {
+    font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted);
+  }
+  #club-app .cb-price-field { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+  #club-app .cb-price-field input {
+    width: 64px; background: var(--surface-2); border: 1px solid var(--border); color: var(--gold);
+    border-radius: 6px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right;
+  }
+  #club-app .cb-row {
+    display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  #club-app .cb-row:last-child { border-bottom: none; }
+  #club-app .cb-ball {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center;
+    justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 11px;
+    color: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+  }
+  #club-app .cb-sum-input {
+    width: 84px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 6px 7px; font-family: 'JetBrains Mono', monospace; font-size: 13px;
+  }
+  #club-app .cb-hours-input {
+    width: 56px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted);
+    border-radius: 6px; padding: 6px 7px; font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: center;
+  }
+  #club-app .cb-comment-input {
+    flex: 1; min-width: 90px; background: transparent; border: none; border-bottom: 1px dashed var(--border);
+    color: var(--text-muted); padding: 6px 2px; font-size: 12px; font-family: 'Inter', sans-serif;
+  }
+  #club-app .cb-comment-input:focus { outline: none; border-bottom-color: var(--gold); }
+  #club-app .cb-barcard {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  #club-app .cb-barcard-top { display: flex; align-items: center; gap: 10px; }
+  #club-app .cb-barname { font-weight: 600; font-size: 14px; flex: 1; }
+  #club-app .cb-stepper { display: flex; align-items: center; gap: 6px; }
+  #club-app .cb-step-btn {
+    width: 26px; height: 26px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  #club-app .cb-qty-input {
+    width: 34px; text-align: center; background: none; border: none; color: var(--text);
+    font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700;
+  }
+  #club-app .cb-price-mini {
+    width: 58px; background: var(--surface-2); border: 1px solid var(--border); color: var(--gold);
+    border-radius: 6px; padding: 5px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right;
+  }
+  #club-app .cb-barcard-bottom {
+    display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 11px; color: var(--text-muted);
+  }
+  #club-app .cb-barcard-bottom .cb-comment-input { border-bottom: 1px dashed var(--border); }
+  #club-app .cb-badge-money { color: var(--gold); font-family: 'JetBrains Mono', monospace; }
+  #club-app .cb-exp-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  #club-app .cb-exp-row input.cb-sum-input { width: 90px; }
+  #club-app .cb-remove-btn {
+    width: 26px; height: 26px; border-radius: 6px; background: none; border: 1px solid var(--border);
+    color: var(--danger); cursor: pointer; flex-shrink: 0; font-size: 14px; line-height: 1;
+  }
+  #club-app .cb-add-btn {
+    background: none; border: 1px dashed var(--border); color: var(--text-muted); border-radius: 8px;
+    padding: 8px 12px; font-size: 12px; cursor: pointer; width: 100%; margin-top: 4px; font-family: 'Inter', sans-serif;
+  }
+  #club-app .cb-add-btn:hover { color: var(--text); border-color: var(--text-muted); }
+  #club-app .cb-footer {
+    position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--border);
+    padding: 12px 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  }
+  #club-app .cb-metric { text-align: center; }
+  #club-app .cb-metric-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  #club-app .cb-metric-val { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; margin-top: 2px; }
+  #club-app .cb-metric-val.gold { color: var(--gold); }
+  #club-app .cb-metric-val.felt { color: var(--felt-light); }
+  #club-app .cb-metric-val.danger { color: var(--danger); }
+  #club-app .cb-stock-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  #club-app .cb-stock-name { flex: 1; font-size: 14px; }
+  #club-app .cb-stock-input {
+    width: 80px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 6px 7px; font-family: 'JetBrains Mono', monospace; font-size: 13px; text-align: right;
+  }
+  #club-app .cb-newitem { display: flex; gap: 8px; margin-top: 14px; }
+  #club-app .cb-newitem input[type="text"] {
+    flex: 1; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 7px 9px; font-size: 13px; font-family: 'Inter', sans-serif;
+  }
+  #club-app .cb-newitem input[type="number"] { width: 76px; }
+  #club-app .cb-newitem button {
+    background: var(--felt); border: none; color: #EAF6EF; border-radius: 6px; padding: 0 14px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  #club-app .cb-config-row { display: flex; align-items: center; gap: 10px; margin: 4px 0 20px; }
+  #club-app .cb-config-row input[type="number"] { width: 70px; }
+  #club-app .cb-hist-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  #club-app .cb-hist-row:hover { background: rgba(255,255,255,0.02); }
+  #club-app .cb-hist-date { font-family: 'JetBrains Mono', monospace; font-size: 13px; width: 84px; flex-shrink: 0; }
+  #club-app .cb-hist-nums { display: flex; gap: 14px; font-size: 12px; flex: 1; flex-wrap: wrap; }
+  #club-app .cb-seg { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+  #club-app .cb-seg-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted);
+    border-radius: 7px; padding: 6px 11px; font-size: 12px; cursor: pointer; font-family: 'Inter', sans-serif;
+  }
+  #club-app .cb-seg-btn.active { color: #EAF6EF; background: var(--felt); border-color: var(--felt); }
+  #club-app .cb-hist-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  #club-app .cb-hist-controls input { flex: 1; min-width: 120px; }
+  #club-app .cb-hist-range-label { font-size: 11px; color: var(--text-muted); width: 100%; margin: -8px 0 4px; }
+  #club-app .cb-summary-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  #club-app .cb-summary-card .cb-metric-label { font-size: 10px; }
+  #club-app .cb-summary-card .cb-metric-val { font-size: 15px; }
+  #club-app .cb-empty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 30px 0; }
+  #club-app .cb-loading { text-align: center; padding: 60px 0; color: var(--text-muted); font-size: 13px; }
+  #club-app .cb-warn {
+    background: rgba(217,105,95,0.1); border: 1px solid var(--danger); color: var(--danger);
+    border-radius: 8px; padding: 8px 10px; font-size: 11px; margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+<div id="club-app"><div class="cb-loading">Загрузка данных…</div></div>
+<script>
+(function(){
+  var root = document.getElementById('club-app');
+
+  var DEFAULT_BAR_ITEMS = ["Кола","Нитро","Суу","Пиво","Чай","Кофе","Перчатки"];
+  var BALL_COLORS = ['#E8B93F','#2E6FB0','#C1443A','#6B4C9A','#D97D2B','#2F6E4F','#7A2E2E','#1A1A1A'];
+
+  var S = {
+    tab: 'form',
+    date: null,
+    barItems: [],
+    stockPrices: {},
+    priceIndex: { billiard: [], bar: {} },
+    config: { tableCount: 12 },
+    day: null,
+    saveStatus: '',
+    warn: ''
+  };
+
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function fmtDate(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+  function parseDate(str){ var p = str.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+  function addDaysStr(str, delta){ var d = parseDate(str); d.setDate(d.getDate()+delta); return fmtDate(d); }
+  function getWorkingDate(now){
+    var d = now ? new Date(now) : new Date();
+    var w = new Date(d.getTime() - 8*3600*1000);
+    w.setHours(0,0,0,0);
+    return w;
+  }
+  function displayDate(str){ var p = str.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+  function money(n){
+    n = Number(n) || 0;
+    return n.toLocaleString('ru-RU') + ' сом';
+  }
+  function num(v){ var n = Number(v); return isNaN(n) ? 0 : n; }
+
+  function ballStyle(n){
+    var idx = (n-1) % 8;
+    var color = BALL_COLORS[idx];
+    if (n <= 8) return 'background:' + color + ';color:' + (n===8?'#fff':'#1a1a1a') + ';';
+    return 'background: linear-gradient(' + color + ',' + color + ') center/100% 44% no-repeat, #f2f0ea; color:#1a1a1a;';
+  }
+
+  function lookupPrice(historyArr, date, fallback){
+    if (!historyArr || historyArr.length === 0) return fallback;
+    var best = null;
+    for (var i=0;i<historyArr.length;i++){
+      var e = historyArr[i];
+      if (e.date <= date && (!best || e.date > best.date)) best = e;
+    }
+    if (best) return best.price;
+    var earliest = historyArr[0];
+    for (var j=0;j<historyArr.length;j++) if (historyArr[j].date < earliest.date) earliest = historyArr[j];
+    return earliest.price;
+  }
+  function upsertPrice(historyArr, date, price){
+    var idx = historyArr.findIndex(function(e){ return e.date === date; });
+    if (idx >= 0) historyArr[idx].price = price;
+    else historyArr.push({ date: date, price: price });
+    historyArr.sort(function(a,b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  }
+
+  var SUPABASE_URL = 'https://wwlybjkbtushxifoidvl.supabase.co';
+  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind3bHliamtidHVzaHhpZm9pZHZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxOTk1MTMsImV4cCI6MjEwMjc3NTUxM30.LIPI77lAiyyVTtVSuCKbs24n5J8gmiWbTgzxRLXHn4g';
+  var SB_HEADERS = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+
+  async function safeGet(key, fallback){
+    try {
+      var res = await fetch(SUPABASE_URL + '/rest/v1/kv_store?key=eq.' + encodeURIComponent(key) + '&select=value', {
+        headers: SB_HEADERS
+      });
+      if (!res.ok) return fallback;
+      var data = await res.json();
+      return (data && data.length > 0) ? data[0].value : fallback;
+    } catch(e){ return fallback; }
+  }
+  async function safeSet(key, value){
+    try {
+      var res = await fetch(SUPABASE_URL + '/rest/v1/kv_store', {
+        method: 'POST',
+        headers: Object.assign({}, SB_HEADERS, {
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates'
+        }),
+        body: JSON.stringify({ key: key, value: value, updated_at: new Date().toISOString() })
+      });
+      return res.ok;
+    } catch(e){ console.error('supabase set failed', key, e); return false; }
+  }
+  async function safeListKeys(prefix){
+    try {
+      var res = await fetch(SUPABASE_URL + '/rest/v1/kv_store?key=like.' + encodeURIComponent(prefix) + '*&select=key', {
+        headers: SB_HEADERS
+      });
+      if (!res.ok) return [];
+      var data = await res.json();
+      return data.map(function(r){ return r.key; });
+    } catch(e){ return []; }
+  }
+
+  async function loadGlobals(){
+    S.barItems = await safeGet('barItems', DEFAULT_BAR_ITEMS.slice());
+    S.stockPrices = await safeGet('stockPrices', {});
+    S.priceIndex = await safeGet('priceIndex', { billiard: [], bar: {} });
+    if (!S.priceIndex.bar) S.priceIndex.bar = {};
+    S.config = await safeGet('config', { tableCount: 12 });
+  }
+
+  function buildFreshDay(date){
+    var billiardPrice = lookupPrice(S.priceIndex.billiard, date, '');
+    var tables = [];
+    for (var i=1;i<=S.config.tableCount;i++) tables.push({ num:i, sum:'', hours:'', comment:'' });
+    var bar = S.barItems.map(function(name){
+      return { name: name, qty: 0, price: lookupPrice(S.priceIndex.bar[name]||[], date, ''), comment:'' };
+    });
+    return { billiardPrice: billiardPrice, tables: tables, bar: bar, expenses: [{sum:'',comment:''}] };
+  }
+
+  function ensureDayShape(){
+    while (S.day.tables.length < S.config.tableCount){
+      S.day.tables.push({ num: S.day.tables.length+1, sum:'', hours:'', comment:'' });
+    }
+    var names = S.day.bar.map(function(b){ return b.name; });
+    S.barItems.forEach(function(name){
+      if (names.indexOf(name) === -1){
+        S.day.bar.push({ name:name, qty:0, price: lookupPrice(S.priceIndex.bar[name]||[], S.date, ''), comment:'' });
+      }
+    });
+    if (!S.day.expenses || S.day.expenses.length === 0) S.day.expenses = [{sum:'',comment:''}];
+  }
+
+  async function loadDay(date){
+    var found = await safeGet('day:' + date, null);
+    if (found) { S.day = found; ensureDayShape(); }
+    else { S.day = buildFreshDay(date); }
+  }
+
+  var saveTimer = null;
+  function scheduleSave(){
+    setSaveStatus('Сохранение…');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(doSave, 700);
+  }
+  async function doSave(){
+    if (S.day.billiardPrice !== '' && S.day.billiardPrice != null) {
+      upsertPrice(S.priceIndex.billiard, S.date, num(S.day.billiardPrice));
+    }
+    S.day.bar.forEach(function(b){
+      if (b.price !== '' && b.price != null){
+        if (!S.priceIndex.bar[b.name]) S.priceIndex.bar[b.name] = [];
+        upsertPrice(S.priceIndex.bar[b.name], S.date, num(b.price));
+      }
+    });
+    var ok1 = await safeSet('day:' + S.date, S.day);
+    var ok2 = await safeSet('priceIndex', S.priceIndex);
+    setSaveStatus(ok1 && ok2 ? 'Сохранено' : 'Ошибка сохранения');
+  }
+  function setSaveStatus(text){
+    S.saveStatus = text;
+    var el = root.querySelector('.cb-status');
+    if (el) el.textContent = text;
+  }
+
+  function totals(){
+    var billiardRevenue = S.day.tables.reduce(function(a,t){ return a + num(t.sum); }, 0);
+    var barRevenue = 0, barCost = 0;
+    S.day.bar.forEach(function(b){
+      var qty = num(b.qty);
+      barRevenue += qty * num(b.price);
+      barCost += qty * num(S.stockPrices[b.name] || 0);
+    });
+    var barProfit = barRevenue - barCost;
+    var expensesTotal = S.day.expenses.reduce(function(a,e){ return a + num(e.sum); }, 0);
+    var net = billiardRevenue + barProfit - expensesTotal;
+    return { billiardRevenue:billiardRevenue, barRevenue:barRevenue, barProfit:barProfit, expensesTotal:expensesTotal, net:net };
+  }
+
+  function updateFooter(){
+    var t = totals();
+    var f = root.querySelector('.cb-footer');
+    if (!f) return;
+    f.querySelector('[data-m="bill"]').textContent = money(t.billiardRevenue);
+    f.querySelector('[data-m="barprofit"]').textContent = money(t.barProfit);
+    f.querySelector('[data-m="exp"]').textContent = money(t.expensesTotal);
+    f.querySelector('[data-m="net"]').textContent = money(t.net);
+  }
+
+  function skeleton(){
+    root.innerHTML =
+      '<div class="cb-head">' +
+        '<p class="cb-title">Учёт <span>клуба</span></p>' +
+        '<p class="cb-sub">Бильярд, бар и расходы — общие данные для всех сотрудников</p>' +
+        '<div class="cb-tabs">' +
+          '<button class="cb-tab" data-tab="form">Форма</button>' +
+          '<button class="cb-tab" data-tab="stock">Склад</button>' +
+          '<button class="cb-tab" data-tab="history">История</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cb-body" id="cb-content"></div>';
+    root.querySelectorAll('.cb-tab').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        S.tab = btn.getAttribute('data-tab');
+        render();
+      });
+    });
+  }
+
+  function renderTabs(){
+    root.querySelectorAll('.cb-tab').forEach(function(btn){
+      btn.classList.toggle('active', btn.getAttribute('data-tab') === S.tab);
+    });
+  }
+
+  function render(){
+    renderTabs();
+    var footerOld = root.querySelector('.cb-footer');
+    if (footerOld) footerOld.remove();
+    if (S.tab === 'form') renderForm();
+    else if (S.tab === 'stock') renderStock();
+    else renderHistory();
+  }
+
+  function renderForm(){
+    var content = root.querySelector('#cb-content');
+    var html = '';
+    html += '<div class="cb-datebar">';
+    html += '<button class="cb-navbtn" id="cb-prev">‹</button>';
+    html += '<input type="date" id="cb-datepick" value="' + S.date + '">';
+    html += '<button class="cb-navbtn" id="cb-next">›</button>';
+    html += '<button class="cb-today" id="cb-today">Сегодня</button>';
+    html += '<div class="cb-status">' + S.saveStatus + '</div>';
+    html += '</div>';
+
+    html += '<div class="cb-section"><div class="cb-sec-head">' +
+      '<span class="cb-sec-title">Бильярд · ' + displayDate(S.date) + '</span>' +
+      '<label class="cb-price-field">цена/стол <input type="number" id="cb-billprice" value="' + (S.day.billiardPrice ?? '') + '"></label>' +
+      '</div>';
+    S.day.tables.slice(0, S.config.tableCount).forEach(function(t, idx){
+      html += '<div class="cb-row">' +
+        '<div class="cb-ball" style="' + ballStyle(t.num) + '">' + t.num + '</div>' +
+        '<input class="cb-sum-input" type="number" placeholder="0" data-role="t-sum" data-idx="' + idx + '" value="' + (t.sum ?? '') + '">' +
+        '<input class="cb-hours-input" type="text" placeholder="ч:мм" data-role="t-hours" data-idx="' + idx + '" value="' + (t.hours ?? '') + '">' +
+        '<input class="cb-comment-input" type="text" placeholder="комментарий" data-role="t-comment" data-idx="' + idx + '" value="' + (t.comment ?? '') + '">' +
+        '</div>';
+    });
+    html += '</div>';
+
+    html += '<div class="cb-section"><div class="cb-sec-head"><span class="cb-sec-title">Бар</span></div>';
+    S.day.bar.forEach(function(b, idx){
+      var qty = num(b.qty), price = num(b.price);
+      var buy = num(S.stockPrices[b.name] || 0);
+      var revenue = qty*price, profit = revenue - qty*buy;
+      html += '<div class="cb-barcard" data-bar-idx="' + idx + '">' +
+        '<div class="cb-barcard-top">' +
+          '<span class="cb-barname">' + b.name + '</span>' +
+          '<div class="cb-stepper">' +
+            '<button class="cb-step-btn" data-role="b-dec" data-idx="' + idx + '">−</button>' +
+            '<input class="cb-qty-input" type="number" data-role="b-qty" data-idx="' + idx + '" value="' + qty + '">' +
+            '<button class="cb-step-btn" data-role="b-inc" data-idx="' + idx + '">+</button>' +
+          '</div>' +
+          '<input class="cb-price-mini" type="number" data-role="b-price" data-idx="' + idx + '" value="' + (b.price ?? '') + '">' +
+        '</div>' +
+        '<div class="cb-barcard-bottom">' +
+          '<span class="cb-badge-money" data-role="b-revenue" data-idx="' + idx + '">' + money(revenue) + '</span>' +
+          '<span>прибыль <span class="cb-badge-money" data-role="b-profit" data-idx="' + idx + '">' + money(profit) + '</span></span>' +
+          '<input class="cb-comment-input" type="text" placeholder="коммент" data-role="b-comment" data-idx="' + idx + '" value="' + (b.comment ?? '') + '">' +
+        '</div>' +
+      '</div>';
+    });
+    html += '</div>';
+
+    html += '<div class="cb-section"><div class="cb-sec-head"><span class="cb-sec-title">Расходы</span></div><div id="cb-exp-list">';
+    S.day.expenses.forEach(function(e, idx){
+      html += '<div class="cb-exp-row">' +
+        '<input class="cb-sum-input" type="number" placeholder="0" data-role="e-sum" data-idx="' + idx + '" value="' + (e.sum ?? '') + '">' +
+        '<input class="cb-comment-input" type="text" placeholder="на что потрачено" data-role="e-comment" data-idx="' + idx + '" value="' + (e.comment ?? '') + '">' +
+        '<button class="cb-remove-btn" data-role="e-remove" data-idx="' + idx + '">×</button>' +
+        '</div>';
+    });
+    html += '</div><button class="cb-add-btn" id="cb-add-exp">+ добавить расход</button></div>';
+
+    content.innerHTML = html;
+
+    var footer = document.createElement('div');
+    footer.className = 'cb-footer';
+    footer.innerHTML =
+      '<div class="cb-metric"><div class="cb-metric-label">Бильярд</div><div class="cb-metric-val gold" data-m="bill">—</div></div>' +
+      '<div class="cb-metric"><div class="cb-metric-label">Бар прибыль</div><div class="cb-metric-val felt" data-m="barprofit">—</div></div>' +
+      '<div class="cb-metric"><div class="cb-metric-label">Расходы</div><div class="cb-metric-val danger" data-m="exp">—</div></div>' +
+      '<div class="cb-metric"><div class="cb-metric-label">Итого</div><div class="cb-metric-val" data-m="net">—</div></div>';
+    root.appendChild(footer);
+    updateFooter();
+
+    attachFormListeners();
+  }
+
+  function attachFormListeners(){
+    root.querySelector('#cb-prev').addEventListener('click', function(){ switchDate(addDaysStr(S.date, -1)); });
+    root.querySelector('#cb-next').addEventListener('click', function(){ switchDate(addDaysStr(S.date, 1)); });
+    root.querySelector('#cb-today').addEventListener('click', function(){ switchDate(fmtDate(getWorkingDate())); });
+    root.querySelector('#cb-datepick').addEventListener('change', function(e){ switchDate(e.target.value); });
+
+    root.querySelector('#cb-billprice').addEventListener('input', function(e){
+      S.day.billiardPrice = e.target.value;
+      scheduleSave();
+    });
+
+    root.querySelectorAll('[data-role="t-sum"]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        S.day.tables[+inp.dataset.idx].sum = inp.value;
+        updateFooter(); scheduleSave();
+      });
+    });
+    root.querySelectorAll('[data-role="t-hours"]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        S.day.tables[+inp.dataset.idx].hours = inp.value;
+        scheduleSave();
+      });
+    });
+    root.querySelectorAll('[data-role="t-comment"]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        S.day.tables[+inp.dataset.idx].comment = inp.value;
+        scheduleSave();
+      });
+    });
+
+    function recalcBarRow(idx){
+      var b = S.day.bar[idx];
+      var qty = num(b.qty), price = num(b.price);
+      var buy = num(S.stockPrices[b.name] || 0);
+      var revenue = qty*price, profit = revenue - qty*buy;
+      var card = root.querySelector('[data-bar-idx="' + idx + '"]');
+      card.querySelector('[data-role="b-revenue"]').textContent = money(revenue);
+      card.querySelector('[data-role="b-profit"]').textContent = money(profit);
+    }
+
+    root.querySelectorAll('[data-role="b-qty"]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        var idx = +inp.dataset.idx;
+        S.day.bar[idx].qty = num(inp.value);
+        recalcBarRow(idx); updateFooter(); scheduleSave();
+      });
+    });
+    root.querySelectorAll('[data-role="b-inc"]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var idx = +btn.dataset.idx;
+        S.day.bar[idx].qty = num(S.day.bar[idx].qty) + 1;
+        root.querySelector('[data-role="b-qty"][data-idx="' + idx + '"]').value = S.day.bar[idx].qty;
+        recalcBarRow(idx); updateFooter(); scheduleSave();
+      });
+    });
+    root.querySelectorAll('[data-role="b-dec"]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var idx = +btn.dataset.idx;
+        S.day.bar[idx].qty = Math.max(0, num(S.day.bar[idx].qty) - 1);
+        root.querySelector('[data-role="b-qty"][data-idx="' + idx + '"]').value = S.day.bar[idx].qty;
+        recalcBarRow(idx); updateFooter(); scheduleSave();
+      });
+    });
+    root.querySelectorAll('[data-role="b-price"]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        var idx = +inp.dataset.idx;
+        S.day.bar[idx].price = inp.value;
+        recalcBarRow(idx); updateFooter(); scheduleSave();
+      });
+    });
+    root.querySelectorAll('[data-role="b-comment"]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        S.day.bar[+inp.dataset.idx].comment = inp.value;
+        scheduleSave();
+      });
+    });
+
+    root.querySelectorAll('[data-role="e-sum"]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        S.day.expenses[+inp.dataset.idx].sum = inp.value;
+        updateFooter(); scheduleSave();
+      });
+    });
+    root.querySelectorAll('[data-role="e-comment"]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        S.day.expenses[+inp.dataset.idx].comment = inp.value;
+        scheduleSave();
+      });
+    });
+    root.querySelectorAll('[data-role="e-remove"]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var idx = +btn.dataset.idx;
+        if (S.day.expenses.length <= 1){ S.day.expenses[idx] = {sum:'',comment:''}; }
+        else S.day.expenses.splice(idx, 1);
+        renderForm(); updateFooter(); scheduleSave();
+      });
+    });
+    root.querySelector('#cb-add-exp').addEventListener('click', function(){
+      S.day.expenses.push({sum:'',comment:''});
+      renderForm();
+    });
+  }
+
+  async function switchDate(newDate){
+    setSaveStatus('Сохранение…');
+    clearTimeout(saveTimer);
+    await doSave();
+    S.date = newDate;
+    await loadDay(S.date);
+    setSaveStatus('');
+    renderForm();
+  }
+
+  function renderStock(){
+    var content = root.querySelector('#cb-content');
+    var html = '<div class="cb-config-row">' +
+      '<span style="font-size:13px;color:var(--text-muted)">Количество столов</span>' +
+      '<input type="number" id="cb-tablecount" min="1" max="40" value="' + S.config.tableCount + '">' +
+      '</div>';
+    html += '<div class="cb-sec-head"><span class="cb-sec-title">Закупочные цены (бар)</span></div>';
+    S.barItems.forEach(function(name){
+      html += '<div class="cb-stock-row">' +
+        '<span class="cb-stock-name">' + name + '</span>' +
+        '<input class="cb-stock-input" type="number" data-item="' + name + '" value="' + (S.stockPrices[name] ?? 0) + '">' +
+        '<button class="cb-remove-btn" data-remove-item="' + name + '">×</button>' +
+        '</div>';
+    });
+    html += '<div class="cb-newitem">' +
+      '<input type="text" id="cb-newname" placeholder="Новая позиция">' +
+      '<input type="number" id="cb-newbuy" placeholder="закупка">' +
+      '<button id="cb-addnewitem">Добавить</button>' +
+      '</div>';
+    if (S.warn) html += '<div class="cb-warn">' + S.warn + '</div>';
+    content.innerHTML = html;
+
+    root.querySelector('#cb-tablecount').addEventListener('change', async function(e){
+      var v = Math.max(1, Math.min(40, num(e.target.value) || 1));
+      S.config.tableCount = v;
+      e.target.value = v;
+      ensureDayShape();
+      await safeSet('config', S.config);
+    });
+
+    root.querySelectorAll('[data-item]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        S.stockPrices[inp.dataset.item] = num(inp.value);
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function(){ safeSet('stockPrices', S.stockPrices); }, 500);
+      });
+    });
+    root.querySelectorAll('[data-remove-item]').forEach(function(btn){
+      btn.addEventListener('click', async function(){
+        var name = btn.dataset.removeItem;
+        S.barItems = S.barItems.filter(function(n){ return n !== name; });
+        S.day.bar = S.day.bar.filter(function(b){ return b.name !== name; });
+        await safeSet('barItems', S.barItems);
+        await safeSet('day:' + S.date, S.day);
+        renderStock();
+      });
+    });
+    root.querySelector('#cb-addnewitem').addEventListener('click', async function(){
+      var nameInp = root.querySelector('#cb-newname');
+      var buyInp = root.querySelector('#cb-newbuy');
+      var name = nameInp.value.trim();
+      if (!name){ S.warn = 'Введите название позиции.'; renderStock(); return; }
+      if (S.barItems.indexOf(name) !== -1){ S.warn = 'Такая позиция уже есть.'; renderStock(); return; }
+      S.warn = '';
+      S.barItems.push(name);
+      S.stockPrices[name] = num(buyInp.value);
+      ensureDayShape();
+      await safeSet('barItems', S.barItems);
+      await safeSet('stockPrices', S.stockPrices);
+      await safeSet('day:' + S.date, S.day);
+      renderStock();
+    });
+  }
+
+  function startOfWeek(dateStr){
+    var d = parseDate(dateStr);
+    var day = d.getDay();
+    var diff = (day === 0 ? -6 : 1 - day);
+    d.setDate(d.getDate() + diff);
+    return fmtDate(d);
+  }
+  function endOfWeek(dateStr){
+    var d = parseDate(startOfWeek(dateStr));
+    d.setDate(d.getDate() + 6);
+    return fmtDate(d);
+  }
+  function startOfMonth(dateStr){ var d = parseDate(dateStr); return fmtDate(new Date(d.getFullYear(), d.getMonth(), 1)); }
+  function endOfMonth(dateStr){ var d = parseDate(dateStr); return fmtDate(new Date(d.getFullYear(), d.getMonth()+1, 0)); }
+
+  function computeHistRange(){
+    var r = S.histRange;
+    if (r.mode === 'day') return { start: r.anchor, end: r.anchor };
+    if (r.mode === 'week') return { start: startOfWeek(r.anchor), end: endOfWeek(r.anchor) };
+    if (r.mode === 'month') return { start: startOfMonth(r.anchor), end: endOfMonth(r.anchor) };
+    return { start: r.from || r.anchor, end: r.to || r.anchor };
+  }
+
+  async function renderHistory(){
+    var content = root.querySelector('#cb-content');
+    content.innerHTML = '<div class="cb-loading">Загрузка истории…</div>';
+    var keys;
+    try { keys = await safeListKeys('day:'); }
+    catch(e){ content.innerHTML = '<div class="cb-empty">Не удалось загрузить историю.</div>'; return; }
+    if (!keys || keys.length === 0){ content.innerHTML = '<div class="cb-empty">Пока нет сохранённых дней.</div>'; return; }
+
+    var rows = [];
+    for (var i=0;i<keys.length;i++){
+      var date = keys[i].replace('day:', '');
+      var d = await safeGet(keys[i], null);
+      if (!d) continue;
+      var billiardRevenue = (d.tables||[]).reduce(function(a,t){ return a + num(t.sum); }, 0);
+      var barRevenue = 0, barCost = 0;
+      (d.bar||[]).forEach(function(b){
+        var qty = num(b.qty);
+        barRevenue += qty * num(b.price);
+        barCost += qty * num(S.stockPrices[b.name] || 0);
+      });
+      var expensesTotal = (d.expenses||[]).reduce(function(a,e){ return a + num(e.sum); }, 0);
+      var barProfit = barRevenue - barCost;
+      var net = billiardRevenue + barProfit - expensesTotal;
+      rows.push({ date:date, billiardRevenue:billiardRevenue, barRevenue:barRevenue, barProfit:barProfit, expensesTotal:expensesTotal, net:net });
+    }
+    rows.sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+    S.histAll = rows;
+
+    if (!S.histRange) S.histRange = { mode: 'month', anchor: S.date, from: addDaysStr(S.date, -6), to: S.date };
+    renderHistoryList();
+  }
+
+  function renderHistoryList(){
+    var content = root.querySelector('#cb-content');
+    var rows = S.histAll || [];
+    var range = computeHistRange();
+    var filtered = rows.filter(function(r){ return r.date >= range.start && r.date <= range.end; });
+
+    var sum = filtered.reduce(function(a, r){
+      a.billiardRevenue += r.billiardRevenue;
+      a.barProfit += r.barProfit;
+      a.expensesTotal += r.expensesTotal;
+      a.net += r.net;
+      return a;
+    }, { billiardRevenue:0, barProfit:0, expensesTotal:0, net:0 });
+
+    var mode = S.histRange.mode;
+    var html = '<div class="cb-seg">';
+    [['day','День'],['week','Неделя'],['month','Месяц'],['range','Диапазон']].forEach(function(m){
+      html += '<button class="cb-seg-btn' + (mode===m[0]?' active':'') + '" data-mode="' + m[0] + '">' + m[1] + '</button>';
+    });
+    html += '</div>';
+
+    html += '<div class="cb-hist-controls">';
+    if (mode === 'day' || mode === 'week'){
+      html += '<input type="date" id="cb-hist-anchor" value="' + S.histRange.anchor + '">';
+    } else if (mode === 'month'){
+      html += '<input type="month" id="cb-hist-anchor" value="' + S.histRange.anchor.slice(0,7) + '">';
+    } else {
+      html += '<input type="date" id="cb-hist-from" value="' + (S.histRange.from||'') + '">';
+      html += '<span style="color:var(--text-muted);font-size:12px">—</span>';
+      html += '<input type="date" id="cb-hist-to" value="' + (S.histRange.to||'') + '">';
+    }
+    html += '</div>';
+    html += '<div class="cb-hist-range-label">' + displayDate(range.start) + ' — ' + displayDate(range.end) +
+      ' · ' + filtered.length + (filtered.length===1?' день с данными':' дней с данными') + '</div>';
+
+    html += '<div class="cb-summary-card">' +
+      '<div class="cb-metric"><div class="cb-metric-label">Бильярд</div><div class="cb-metric-val gold">' + money(sum.billiardRevenue) + '</div></div>' +
+      '<div class="cb-metric"><div class="cb-metric-label">Бар прибыль</div><div class="cb-metric-val felt">' + money(sum.barProfit) + '</div></div>' +
+      '<div class="cb-metric"><div class="cb-metric-label">Расходы</div><div class="cb-metric-val danger">' + money(sum.expensesTotal) + '</div></div>' +
+      '<div class="cb-metric"><div class="cb-metric-label">Итого</div><div class="cb-metric-val">' + money(sum.net) + '</div></div>' +
+      '</div>';
+
+    if (filtered.length === 0){
+      html += '<div class="cb-empty">Нет сохранённых дней в этом периоде.</div>';
+    } else {
+      filtered.forEach(function(r){
+        html += '<div class="cb-hist-row" data-date="' + r.date + '">' +
+          '<span class="cb-hist-date">' + displayDate(r.date) + '</span>' +
+          '<div class="cb-hist-nums">' +
+            '<span>бильярд <b class="cb-badge-money">' + money(r.billiardRevenue) + '</b></span>' +
+            '<span>бар <b class="cb-badge-money">' + money(r.barRevenue) + '</b></span>' +
+            '<span>расходы <b class="cb-badge-money">' + money(r.expensesTotal) + '</b></span>' +
+            '<span>итого <b class="cb-badge-money">' + money(r.net) + '</b></span>' +
+          '</div></div>';
+      });
+    }
+    content.innerHTML = html;
+
+    content.querySelectorAll('.cb-seg-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        S.histRange.mode = btn.dataset.mode;
+        renderHistoryList();
+      });
+    });
+    var anchorInp = content.querySelector('#cb-hist-anchor');
+    if (anchorInp){
+      anchorInp.addEventListener('change', function(){
+        S.histRange.anchor = mode === 'month' ? (anchorInp.value + '-01') : anchorInp.value;
+        renderHistoryList();
+      });
+    }
+    var fromInp = content.querySelector('#cb-hist-from');
+    var toInp = content.querySelector('#cb-hist-to');
+    if (fromInp) fromInp.addEventListener('change', function(){ S.histRange.from = fromInp.value; renderHistoryList(); });
+    if (toInp) toInp.addEventListener('change', function(){ S.histRange.to = toInp.value; renderHistoryList(); });
+
+    content.querySelectorAll('.cb-hist-row').forEach(function(row){
+      row.addEventListener('click', async function(){
+        S.tab = 'form';
+        await switchDate(row.dataset.date);
+        render();
+      });
+    });
+  }
+
+  async function init(){
+    try {
+      await loadGlobals();
+      S.date = fmtDate(getWorkingDate());
+      await loadDay(S.date);
+      skeleton();
+      render();
+    } catch(e){
+      console.error(e);
+      root.innerHTML = '<div class="cb-loading">Не удалось загрузить данные. Обновите страницу.</div>';
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
